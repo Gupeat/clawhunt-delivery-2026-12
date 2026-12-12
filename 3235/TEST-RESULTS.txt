@@ -1,0 +1,23 @@
+# 3235 测试结果
+
+- 日期：2026-12-12
+- 环境：Windows，Python 3.12（DSH bundled），pytest 9.2.0
+- 工作目录：clawhunt/projects/3235/deliverables
+- 说明：本机解释器路径已脱敏为 python；命令、断言与结果未改。
+- 安装：pip install --target .deps fastapi==0.168.0 SQLAlchemy==2.1.10 pytest==9.2.0 httpx==0.29.0 pydantic==2.14.4
+- 命令：
+  export PYTHONPATH=".deps;."
+  python -m pytest -q
+- 结果：exit 0
+- 输出：
+
+............                                                             [100%]
+============================= warnings summary =============================
+.deps\fastapi\testclient.py:1
+  ... StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 1 warning in 0.78s
+
+- 覆盖：AC1 expiring、AC2 坐标、AC3 member 403、六态、楼层过滤、缺身份 401、org/site 范围、未来租约不占用、30/31 天边界、空楼层、排序、非法 user id 400。
