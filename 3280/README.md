@@ -135,10 +135,6 @@ Token 是**假值**，不是密钥；mock 只在开发/测试使用。
 - 无第三方数据 SDK，无外呼网络请求。
 - 生产 PostgreSQL 16：安装 `psycopg[binary]`，设 `TAXONOMY_DATABASE_URL`，`TAXONOMY_AUTO_CREATE=0`，用 Alembic 管理迁移。
 
-## 已知边界
-
-未实现：site 级数据范围过滤、审计日志、行级权限、真实 IAM 联调。详见 `DESIGN.md` 风险与 `SUMMARY.md` 未覆盖项。
-
 ## 已知边界（生产上线前必读）
 
 本单按任务书交付的是权限模型与接口，以下能力明确不在本单范围，不应当作已实现：
