@@ -1,0 +1,5 @@
+taxonomy.db
+.deps/
+__pycache__/
+.pytest_cache/
+.venv/
