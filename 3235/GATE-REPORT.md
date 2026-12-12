@@ -28,7 +28,7 @@
 - 首轮复核：PASS，0 Blocker / 0 Major / 9 Minor；已修复 8 个 Minor，保留 1 个 backlog。
 - 终审：review-3235b 与写手及上一轮复核分离，PASS，0 Blocker / 0 Major / 4 Minor；独立复跑 12 passed, 1 warning in 0.71s（addendum 复核后 15 passed），另在交付物外跑 57 条黑盒断言全过；AC1/AC2/AC3 全部核验。
 - 终审 4 Minor：M-01 Alembic/统一列（backlog）；M-02 文档漂移（backlog）；M-03 隐式行为测试覆盖缺口（本轮已补 3 个测试）；M-04 模块导入 create_all 生成空 occupancy.db（backlog）。
-- Addendum：review-delta 与写手/原复核分离，PASS，0 Blocker / 0 Major / 3 Minor；实测 15 passed, 1 warning in 0.72–0.79s；M-03 关闭。M-delta-1 API 字段级断言不足（backlog）；M-delta-2 本包已补 GATE-REPORT.md；M-delta-3 提交元数据 SHA 已更新。
+- Addendum：review-delta 与写手/原复核分离，PASS，0 Blocker / 0 Major / 3 Minor；实测 15 passed, 1 warning in 0.72–0.79s；M-03 关闭。M-delta-1 API 字段级断言已补（维修/停用覆盖租约后 tenant_short_name/lease_end_date 为空）；M-delta-2 本包已补 GATE-REPORT.md；M-delta-3 提交元数据 SHA 已更新。
 - 结论：PASS；Minor 不阻塞，测试与断言未改动。
 
 ## 提交
