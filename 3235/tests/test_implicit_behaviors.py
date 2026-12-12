@@ -4,11 +4,11 @@ from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from app.main import _effective_status
-from app.models import Reservation
+from app.models import Lease, Reservation, SpaceUnit, Tenant
 from app.seed import add_unit
 
 
-def test_maintenance_and_disabled_override_lease_and_hide_tenant():
+def test_maintenance_and_disabled_override_lease_and_hide_tenant(client):
     today = date.today()
     now = datetime.now(timezone.utc)
     lease = SimpleNamespace(
@@ -23,6 +23,35 @@ def test_maintenance_and_disabled_override_lease_and_hide_tenant():
             None,
             None,
         )
+
+    with client.app.state.session_factory() as session:
+        tenant = session.query(Tenant).first()
+        for code in ("3F-A05", "3F-A06"):
+            unit = session.query(SpaceUnit).filter_by(code=code).one()
+            session.add(
+                Lease(
+                    id=__import__("uuid").uuid4(),
+                    org_id=unit.org_id,
+                    site_id=unit.site_id,
+                    unit_id=unit.id,
+                    tenant_id=tenant.id,
+                    start_date=today - timedelta(days=1),
+                    end_date=today + timedelta(days=10),
+                    status="active",
+                )
+            )
+        session.commit()
+
+    payload = client.get(
+        "/api/space/occupancy-map",
+        params={"floor": "3F"},
+        headers={"X-User-Type": "employee"},
+    ).json()
+    by_code = {u["code"]: u for u in payload["units"]}
+    for code, lifecycle in (("3F-A05", "maintenance"), ("3F-A06", "disabled")):
+        assert by_code[code]["status"] == lifecycle
+        assert by_code[code]["tenant_short_name"] is None
+        assert by_code[code]["lease_end_date"] is None
 
 
 def test_soft_deleted_unit_is_excluded(client):
