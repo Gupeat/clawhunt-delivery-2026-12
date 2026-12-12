@@ -22,4 +22,7 @@
 | site 范围 | 非本 site 返回空 | test_site_scope_is_enforced |
 | 非法 user id | 400，不 500 | test_invalid_user_id_returns_400 |
 | summary 计数 | 六态计数之和等于 total，且计数精确 | test_all_six_statuses_and_summary |
+| 维修/停用覆盖租约 | lifecycle 优先，且不返回租户/到期 | test_maintenance_and_disabled_override_lease_and_hide_tenant |
+| 软删单元排除 | deleted_at 非空不返回 | test_soft_deleted_unit_is_excluded |
+| 过期预留不占用 | expires_at 已过不算 reserved | test_expired_reservation_does_not_mark_reserved |
 | geometry 宽高 | geometry.width/height 与顶层一致 | test_expiring_workstation_and_floor_plan_coordinates |
