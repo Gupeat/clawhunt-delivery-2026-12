@@ -50,7 +50,7 @@
 2. **审计日志**：未实现；403 与审批结论目前只能从应用日志获取。建议下期加 `audit_event`。
 3. **行级/字段级权限**：同组织内 write 角色可改全部词条，未做「只能改自己创建」的规则。
 4. **真实 IAM 联调**：本单明确允许 mock；真实 token 校验、角色编码映射需在 S2-IAM 就绪后完成（替换点 `app/security.py:81`）。
-5. **Alembic 迁移**：生产 schema 变更需引入；当前 dev/test 用 `create_all`（`TAXONOMY_AUTO_CREATE`）。
+5. **Alembic 迁移**：已作为唯一 schema 入口落地（`alembic/versions/0001_unified_schema.py`）；应用不再启动时 `create_all`，测试也通过 Alembic 建表。
 
 ## 5. 待确认问题
 

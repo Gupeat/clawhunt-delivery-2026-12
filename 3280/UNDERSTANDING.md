@@ -36,7 +36,7 @@
 ## 理解卡 7 · 统一技术约定是硬约束，最小 repo 也要逐条体现
 - 原文：「Python 3.11+ / FastAPI / SQLAlchemy 2」「业务表统一含 id(UUID)、org_id、site_id、created_at、created_by、updated_at、deleted_at（软删除）」「金额一律以分」「配置与密钥只从环境变量读取」「不得引入向境外发送数据的第三方 SDK」「只用虚构测试数据」「交付物中不出现客户名称」。
 - 本单无金额字段，其余逐条落地：Python 3.11+ 语法、SQLAlchemy 2 Declarative、业务表统一列、软删除、`TAXONOMY_DATABASE_URL` 从环境变量读取、无第三方 SDK、测试数据全虚构、交付物不含客户名称。
-- 甲方没明说但会看的：SQLite 只是测试便捷路径，生产是 PostgreSQL 16——README 必须写清切换方式（只改环境变量）。
+- 甲方没明说但会看的：rework 已明确要求真实 PostgreSQL 16 测试 + Alembic 迁移并移除启动 create_all——测试与运行时都必须走 PostgreSQL 16，README 给出连接串与迁移命令。
 
 ## 理解卡 8 · 验收会真的跑 pytest，证据要能复现且能看出 7×8 覆盖
 - 原文：「测试必须用 pytest 可跑」「每个角色 × 关键接口组合都有测试且全部通过」。

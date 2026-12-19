@@ -9,14 +9,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 DATABASE_URL = os.environ.get(
-    "TAXONOMY_DATABASE_URL", "sqlite+pysqlite:///./taxonomy.db"
+    "TAXONOMY_DATABASE_URL",
+    "postgresql+psycopg://postgres@127.0.0.1:5432/taxonomy",
 )
 
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
-)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 

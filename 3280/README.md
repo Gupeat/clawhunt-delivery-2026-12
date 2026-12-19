@@ -27,28 +27,33 @@ deliverables/
 cd taxonomy-rbac
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt                     # 或 pip install -e ".[dev]"
+export TAXONOMY_DATABASE_URL="postgresql+psycopg://postgres@127.0.0.1:5432/taxonomy"
+python -m alembic upgrade head                      # 唯一建表方式：Alembic 迁移
 uvicorn app.main:app --reload --port 8000
 # 健康检查：GET http://127.0.0.1:8000/healthz
 # OpenAPI：http://127.0.0.1:8000/docs
 ```
 
-默认用 SQLite 文件 `./taxonomy.db`（仅开发/测试；首次启动自动建表）。业务接口需要 `Authorization: Bearer <token>`；公开端点只有 `GET /healthz`、`/docs`、`/openapi.json`。
+运行时要求 PostgreSQL 16 + psycopg3；必须先用 Alembic（`python -m alembic upgrade head`）建表，应用启动不再调用 `create_all`。业务接口需要 `Authorization: Bearer <token>`；公开端点只有 `GET /healthz`、`/docs`、`/openapi.json`。
 
 ## 测试
 
 ```bash
 cd taxonomy-rbac
-python -m pytest -v
+export TAXONOMY_DATABASE_URL="postgresql+psycopg://postgres@127.0.0.1:5432/taxonomy"
+export TEST_DATABASE_URL="postgresql+psycopg://postgres@127.0.0.1:5432/taxonomy_test"
+python -m alembic upgrade head
+python -m pytest -q
 ```
 
-真实结果见 `TEST-RESULTS.txt`：**86 passed，exit code 0**（56 条角色×接口矩阵 + 15 条 AC3 专项 + 10 条配置/401/行为用例 + 5 条加固用例）。测试使用内存 SQLite，不写文件、不依赖外部服务。
+真实结果见 `TEST-RESULTS.txt`：**86 passed, 1 warning in 8.25s，exit code 0**（56 条角色×接口矩阵 + 15 条 AC3 专项 + 10 条配置/401/行为用例 + 5 条加固用例）。测试要求真实 PostgreSQL 16，conftest 自动执行 Alembic 迁移并逐测清理重建，不再有 SQLite 回退。
 
 ## 环境变量（配置与密钥只从环境变量读取）
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `TAXONOMY_DATABASE_URL` | `sqlite+pysqlite:///./taxonomy.db` | 数据库 URL。生产：`postgresql+psycopg://user:pass@host:5432/taxonomy`（需装 `psycopg[binary]`） |
-| `TAXONOMY_AUTO_CREATE` | `1` | 启动时 `create_all`。开发/测试用；生产设 `0`，schema 交给 Alembic |
+| `TAXONOMY_DATABASE_URL` | `postgresql+psycopg://postgres@127.0.0.1:5432/taxonomy` | 运行时 PostgreSQL 16 连接串（psycopg3） |
+| `TAXONOMY_TEST_DATABASE_URL` / `TEST_DATABASE_URL` | 无（测试必填） | 测试用 PostgreSQL 16 连接串；未设为 postgresql 时测试直接报错 |
 
 本模块不读取任何密钥；真实 IAM 的 client secret 由 S2-IAM 侧管理，不在本仓库出现。
 
@@ -133,7 +138,7 @@ Token 是**假值**，不是密钥；mock 只在开发/测试使用。
 - Python 3.11+、FastAPI、SQLAlchemy 2；业务表统一含 `id(UUID), org_id, site_id, created_at, created_by, updated_at, deleted_at`（软删除）。
 - 测试数据全部虚构（如「会员等级」「行业新标签」），不含任何真实客户/个人信息；交付物中不出现客户名称。
 - 无第三方数据 SDK，无外呼网络请求。
-- 生产 PostgreSQL 16：安装 `psycopg[binary]`，设 `TAXONOMY_DATABASE_URL`，`TAXONOMY_AUTO_CREATE=0`，用 Alembic 管理迁移。
+- 运行时/测试统一要求 PostgreSQL 16 + psycopg3；schema 只由 Alembic 管理（alembic upgrade head），应用启动不调用 create_all，已移除 TAXONOMY_AUTO_CREATE。
 
 ## 已知边界（生产上线前必读）
 

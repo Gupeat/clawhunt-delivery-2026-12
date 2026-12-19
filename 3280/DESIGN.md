@@ -12,10 +12,10 @@
 - 为什么：票据明说 S2-IAM 可先用接口桩/mock，且 README 要写对接点。单点替换 = 接真 IAM 只改一个函数；`org_id` 不落请求体 = 从设计上消除「改 body 越权写别的组织」这一类漏洞。
 - 放弃的方案：本地签发/校验 JWT——需要密钥管理，超出本单范围，还会违反「配置/密钥只从环境变量读取」的最小实现边界；OAuth2PasswordBearer 同理（它只解决取 token，不解决角色来源）。
 
-### 选择 3 · 业务表用 mixin 统一 7 个约定列，测试用 SQLite 内存库、生产用环境变量切 PostgreSQL
-- 做法：`ConventionMixin`（id Uuid / org_id / site_id / created_at / created_by / updated_at / deleted_at）在 `app/models.py`；软删除用 `deleted_at IS NULL` 过滤；测试用 `sqlite+pysqlite://` + StaticPool，生产设 `TAXONOMY_DATABASE_URL=postgresql+psycopg://...` 即可。
-- 为什么：统一技术约定是硬约束，mixin 让两张表一次满足且不重复；SQLite 让 `pytest` 零外部依赖（AC2 要求可跑），URL 切换保证生产路径不被测试方案绑架。
-- 放弃的方案：引入 Alembic 迁移——本单没有生产库、AC 不要求；README 已注明生产用 Alembic 管理 schema（`create_all` 仅 dev/test）。
+### 选择 3 · 业务表用 mixin 统一 7 个约定列，运行时/测试统一 PostgreSQL 16 + Alembic
+- 做法：`ConventionMixin`（id Uuid / org_id / site_id / created_at / created_by / updated_at / deleted_at）在 `app/models.py`；软删除用 `deleted_at IS NULL` 过滤；运行时与测试都走 `postgresql+psycopg://`，测试库由 `TAXONOMY_TEST_DATABASE_URL` / `TEST_DATABASE_URL` 指定，conftest 自动执行 `alembic upgrade head`。
+- 为什么：rework 甲方明确要求真实 PostgreSQL 16 测试 + Alembic 迁移并移除启动 create_all；统一 PG 让测试与生产 schema 路径一致，避免 SQLite 掩盖 FK/类型/部分唯一索引差异。
+- 放弃的方案：保留 SQLite 测试回退或启动 `create_all`——与甲方 rework 要求冲突，已删除；部分唯一索引用 PG 的 `postgresql_where` 表达。
 
 ## 风险（3 个）
 

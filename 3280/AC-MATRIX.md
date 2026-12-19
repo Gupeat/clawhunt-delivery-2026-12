@@ -44,7 +44,7 @@
 | 票据要求 | 交付 | 状态 |
 |---|---|---|
 | 可运行最小 FastAPI 权限模块 repo（pyproject/requirements、app、tests、README） | `taxonomy-rbac/`（pyproject.toml、requirements.txt、app/、tests/、README.md） | ✅ |
-| 5 个权限点 + ≥5 个关键接口，mock IAM，SQLite 测试，PostgreSQL 说明 | 5 个权限点、8 个接口；`app/security.py` mock；README PostgreSQL 段 | ✅ |
+| 5 个权限点 + ≥5 个关键接口，mock IAM，PostgreSQL 16 + Alembic 测试 | 5 个权限点、8 个接口；`app/security.py` mock；alembic 0001_unified_schema；PG16 干净库 86 passed | ✅ |
 | 每个角色 × 关键接口测试、403 断言 | 56 + 15 条用例，全部通过 | ✅ |
 | PERMISSION-MATRIX.md 角色×权限点×接口 | `PERMISSION-MATRIX.md`（矩阵 A + 矩阵 B） | ✅ |
 | README.md 运行/测试/环境变量/接口/对接点 | `README.md` | ✅ |
