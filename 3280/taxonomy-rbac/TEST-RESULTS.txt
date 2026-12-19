@@ -1,0 +1,25 @@
+# 3280 测试结果（rework：PostgreSQL 16 + Alembic）
+
+- 日期：2026-12-19 19:00 CST
+- 环境：Windows；PostgreSQL 16.16（本地临时实例 127.0.0.1:55432）；Python 3.12.14；FastAPI 0.168.0；SQLAlchemy 2.1.10；alembic 1.20.1；psycopg 3.3.10；pytest 9.2.0；httpx 0.29.0
+- 数据库：rework_3280（干净库：先 DROP SCHEMA public CASCADE; CREATE SCHEMA public;）
+- 环境变量：TAXONOMY_DATABASE_URL=TEST_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:55432/rework_3280
+- 说明：所有测试仅连接真实 PostgreSQL 16；conftest 强制 TEST_DATABASE_URL/TAXONOMY_TEST_DATABASE_URL 为 postgresql，运行前自动执行 alembic upgrade head；不存在 SQLite 回退路径；应用启动不调用 create_all。
+- 命令：
+  1. alembic upgrade head
+  2. pytest -q
+- 结果：exit 0；86 passed, 1 warning in 8.25s；迁移后的表：alembic_version, taxonomy_proposal, taxonomy_term
+- 警告：StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.（不影响测试）
+- pytest 输出：
+
+........................................................................ [ 83%]
+..............                                                           [100%]
+============================== warnings summary ===============================
+..\..\..\_intake\rework-venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\clawhunt-projects\_intake\rework-venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+86 passed, 1 warning in 8.25s
+
+- 覆盖：7 角色 × 8 接口权限矩阵（56）、AC3 专项（15）、配置/401/行为（10）、加固（5）。
