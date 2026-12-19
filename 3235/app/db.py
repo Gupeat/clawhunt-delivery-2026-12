@@ -3,16 +3,11 @@ from __future__ import annotations
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 
 def make_engine(database_url: str) -> Engine:
-    """Create an engine. SQLite in-memory tests need a shared connection."""
-    kwargs: dict = {"pool_pre_ping": True}
-    if database_url.startswith("sqlite") and ":memory:" in database_url:
-        kwargs["connect_args"] = {"check_same_thread": False}
-        kwargs["poolclass"] = StaticPool
-    return create_engine(database_url, **kwargs)
+    """Create a PostgreSQL engine (tests and runtime both use PostgreSQL 16)."""
+    return create_engine(database_url, pool_pre_ping=True)
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:

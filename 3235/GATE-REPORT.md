@@ -34,3 +34,12 @@
 ## 提交
 - 未提交平台；等待用户当轮批准。
 - 交付形式：代码目录 + README/INTERFACE/测试 + 平台 solution_text；PR 链接如需 GitHub 发布，另行确认。
+
+
+## Rework 验证（2026-12-19）
+- 甲方仅要求：真实 PostgreSQL 16 测试 + Alembic 迁移、移除启动时 create_all。
+- app/db.py 删除 SQLite 分支与 StaticPool，默认 DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5432/occupancy；app/main.py 删除 Base.metadata.create_all；app/models.py 补齐 Tenant.site_id/created_by/deleted_at、Lease/Reservation.created_by/deleted_at；app/seed.py 在 tenants、space_units 后显式 flush 以满足 PG 外键。
+- 新增 alembic.ini、alembic/env.py、alembic/versions/0001_unified_schema.py；tests/conftest.py 强制 PostgreSQL TEST_DATABASE_URL，自动 alembic upgrade head 并 TRUNCATE 后 seed。
+- 环境：PostgreSQL 16.16（本地临时端口 55432）、Python 3.12.14、SQLAlchemy 2.1.10、alembic 1.20.1、psycopg 3.3.10、pytest 9.2.0。
+- 干净库复验：DROP SCHEMA public CASCADE; CREATE SCHEMA public; → alembic upgrade head → pytest -q = **15 passed, 1 warning in 1.82s**（exit 0）；表：alembic_version、leases、reservations、space_units、tenants。
+- 说明：此前 2026-12-12 的 SQLite 测试记录（0.77s/0.72–0.79s）为 rework 前历史，不再作为本轮验收依据。

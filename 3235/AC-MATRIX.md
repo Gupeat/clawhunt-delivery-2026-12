@@ -26,3 +26,11 @@
 | 软删单元排除 | deleted_at 非空不返回 | test_soft_deleted_unit_is_excluded |
 | 过期预留不占用 | expires_at 已过不算 reserved | test_expired_reservation_does_not_mark_reserved |
 | geometry 宽高 | geometry.width/height 与顶层一致 | test_expiring_workstation_and_floor_plan_coordinates |
+
+
+## Rework 验收（2026-12-19，PostgreSQL 16 + Alembic）
+| 甲方 rework 要求 | 实现 | 证据 |
+|---|---|---|
+| 真实 PostgreSQL 16 测试（不用 SQLite） | tests/conftest.py 强制 TEST_DATABASE_URL 为 postgresql+psycopg；session fixture 跑 alembic upgrade head；每测 TRUNCATE + seed_demo | PostgreSQL 16.16 干净库：pytest -q → **15 passed, 1 warning in 1.82s**；日志 TEST-RESULTS.txt |
+| 使用 Alembic 迁移管理 schema | alembic.ini、alembic/env.py、alembic/versions/0001_unified_schema.py；迁移创建 tenants/space_units/leases/reservations 及索引/外键 | alembic upgrade head 成功；information_schema.tables 返回 alembic_version、leases、reservations、space_units、tenants |
+| 移除应用启动时 create_all | app/main.py 删除 Base.metadata.create_all 和 Base import；app/db.py 仅创建 PostgreSQL 引擎 | 启动/导入不建表；源码运行路径无 create_all |

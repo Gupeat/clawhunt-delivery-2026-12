@@ -51,6 +51,7 @@ def seed_demo(session: Session) -> None:
     beta = Tenant(id=uuid.uuid4(), org_id=org_id, short_name="Beta", full_name="Beta Demo Ltd")
     gamma = Tenant(id=uuid.uuid4(), org_id=org_id, short_name="Gamma", full_name="Gamma Demo Ltd")
     session.add_all([acme, beta, gamma])
+    session.flush()
 
     a01 = add_unit(session, code="3F-A01", x=12, y=18)
     a02 = add_unit(session, code="3F-A02", x=104, y=18)
@@ -63,6 +64,7 @@ def seed_demo(session: Session) -> None:
     a09 = add_unit(session, code="3F-A09", x=12, y=200)
     a10 = add_unit(session, code="3F-A10", x=104, y=200)
     b01 = add_unit(session, code="4F-A01", floor="4F", x=12, y=18)
+    session.flush()
 
     session.add_all(
         [

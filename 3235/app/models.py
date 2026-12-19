@@ -30,8 +30,11 @@ class Tenant(Base, TimestampMixin):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     org_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    site_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     short_name: Mapped[str] = mapped_column(String(80), nullable=False)
     full_name: Mapped[str | None] = mapped_column(String(200))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SpaceUnit(Base, TimestampMixin):
@@ -71,6 +74,8 @@ class Lease(Base, TimestampMixin):
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Reservation(Base, TimestampMixin):
@@ -83,3 +88,5 @@ class Reservation(Base, TimestampMixin):
     unit_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("space_units.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

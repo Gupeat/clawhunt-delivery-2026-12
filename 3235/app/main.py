@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from .auth import Principal, current_principal
 from .config import STATUS_VALUES
 from .db import make_engine, make_session_factory
-from .models import Base, Lease, Reservation, SpaceUnit, Tenant
+from .models import Lease, Reservation, SpaceUnit, Tenant
 from .schemas import Geometry, OccupancyMapOut, Summary, UnitOut
 from .seed import seed_demo
 
@@ -55,9 +55,10 @@ def _effective_status(
 
 def create_app(*, engine=None, seed: bool = False) -> FastAPI:
     if engine is None:
-        database_url = os.getenv("DATABASE_URL", "sqlite:///./occupancy.db")
+        database_url = os.getenv(
+            "DATABASE_URL", "postgresql+psycopg://postgres@127.0.0.1:5432/occupancy"
+        )
         engine = make_engine(database_url)
-    Base.metadata.create_all(engine)
     session_factory = make_session_factory(engine)
 
     if seed:
